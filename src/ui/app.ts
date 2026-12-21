@@ -186,7 +186,7 @@ function renderCreatorSupport(): HTMLElement {
   const section = document.createElement('section');
   section.className = 'creator-support';
   section.dir = 'rtl';
-  section.setAttribute('aria-label', 'ارتباط با ما و حمایت');
+  section.setAttribute('aria-label', 'ارتباط با ما و حمایت از ابزارک');
 
   const heading = document.createElement('h2');
   heading.className = 'creator-support-heading';
@@ -194,7 +194,7 @@ function renderCreatorSupport(): HTMLElement {
 
   const intro = document.createElement('p');
   intro.className = 'creator-support-intro';
-  intro.textContent = 'آموزش‌ها، تازه‌ها و نکته‌های کاربردی ابسیدین را در کانال‌های ما دنبال کنید.';
+  intro.textContent = 'برای آشنایی با ابزارهای تازه، آموزش‌ها و خبرهای پروژه، ما را در شبکه‌های اجتماعی دنبال کنید.';
 
   const channels = document.createElement('div');
   channels.className = 'creator-channel-grid';
@@ -246,7 +246,7 @@ function renderCreatorSupport(): HTMLElement {
 
   const donationTitle = document.createElement('h3');
   donationTitle.className = 'creator-donation-title';
-  donationTitle.textContent = 'با همراهی شما، ادامه می‌دهیم';
+  donationTitle.textContent = 'از ادامهٔ توسعهٔ ابزارک حمایت کنید';
 
   const donationText = document.createElement('p');
   donationText.className = 'creator-donation-text';
