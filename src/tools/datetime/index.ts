@@ -190,7 +190,8 @@ export const DATETIME_TOOLS: Record<string, ToolImplementation> = {
       };
       pauseBtn.onclick = stop;
       resetBtn.onclick = () => { stop(); remaining = Math.max(0, (Number(minIn.value) || 0) * 60 + (Number(secIn.value) || 0)); update(); };
-      minIn.onchange = resetBtn.onclick; secIn.onchange = resetBtn.onclick;
+      minIn.onchange = () => resetBtn.click();
+      secIn.onchange = () => resetBtn.click();
       const btns = document.createElement('div'); btns.className = 'action-row'; btns.append(startBtn, pauseBtn, resetBtn);
       row.append(minIn, secIn); wrap.append(row, display, btns); container.appendChild(wrap); update();
       return stop;
