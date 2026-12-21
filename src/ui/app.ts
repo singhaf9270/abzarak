@@ -91,7 +91,9 @@ export async function mountAbzarakApp(mountRoot: HTMLElement): Promise<CoreEngin
   toastContainer.className = 'toast-container';
   toastContainer.setAttribute('aria-live', 'polite');
 
-  mountRoot.replaceChildren(updateSlot, header, main, footer, toastContainer);
+  const creatorSupport = renderCreatorSupport();
+
+  mountRoot.replaceChildren(updateSlot, header, main, creatorSupport, footer, toastContainer);
 
   const showToast = (msg: string, isError = false) => {
     const t = document.createElement('div');
@@ -170,4 +172,124 @@ export async function mountAbzarakApp(mountRoot: HTMLElement): Promise<CoreEngin
   await renderRoute(engine.getCurrentRoute());
 
   return engine;
+}
+
+
+/**
+ * Creator channels and optional financial support links.
+ * Kept outside the routed main view so it remains available on every page.
+ */
+function renderCreatorSupport(): HTMLElement {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'creator-support-wrap';
+
+  const section = document.createElement('section');
+  section.className = 'creator-support';
+  section.dir = 'rtl';
+  section.setAttribute('aria-label', 'ارتباط با ما و حمایت');
+
+  const heading = document.createElement('h2');
+  heading.className = 'creator-support-heading';
+  heading.textContent = 'همراه ما باشید';
+
+  const intro = document.createElement('p');
+  intro.className = 'creator-support-intro';
+  intro.textContent = 'آموزش‌ها، تازه‌ها و نکته‌های کاربردی را در کانال‌های ما دنبال کنید.';
+
+  const channels = document.createElement('div');
+  channels.className = 'creator-channel-grid';
+
+  const channelData = [
+    { type: 'bale', name: 'بله', url: 'https://ble.ir/obsidiantut', label: 'عضویت در کانال بله' },
+    { type: 'telegram', name: 'تلگرام', url: 'https://t.me/obsidiantut', label: 'عضویت در کانال تلگرام' },
+    { type: 'youtube', name: 'یوتیوب', url: 'https://youtube.com/@obsidiantut', label: 'مشاهده کانال یوتیوب' },
+  ] as const;
+
+  for (const channel of channelData) {
+    const card = document.createElement('a');
+    card.className = 'creator-channel-card';
+    card.href = channel.url;
+    card.target = '_blank';
+    card.rel = 'noopener noreferrer';
+    card.setAttribute('aria-label', channel.label);
+
+    const icon = document.createElement('span');
+    icon.className = `creator-channel-icon is-${channel.type}`;
+    appendCreatorIcon(icon, channel.type);
+
+    const name = document.createElement('span');
+    name.className = 'creator-channel-name';
+    name.textContent = channel.name;
+
+    const handle = document.createElement('span');
+    handle.className = 'creator-channel-handle';
+    handle.dir = 'ltr';
+    handle.textContent = '@obsidiantut';
+
+    const join = document.createElement('span');
+    join.className = 'creator-channel-join';
+    join.textContent = channel.type === 'youtube' ? 'مشاهده کانال ↗' : 'عضویت در کانال ↗';
+
+    card.append(icon, name, handle, join);
+    channels.appendChild(card);
+  }
+
+  const donation = document.createElement('div');
+  donation.className = 'creator-donation';
+
+  const heart = document.createElement('span');
+  heart.className = 'creator-donation-icon';
+  appendCreatorIcon(heart, 'heart');
+
+  const copy = document.createElement('div');
+  copy.className = 'creator-donation-copy';
+
+  const donationTitle = document.createElement('h3');
+  donationTitle.className = 'creator-donation-title';
+  donationTitle.textContent = 'با همراهی شما، ادامه می‌دهیم';
+
+  const donationText = document.createElement('p');
+  donationText.className = 'creator-donation-text';
+  donationText.textContent = 'اگر ابزارک برایتان مفید بوده، می‌توانید از ادامهٔ توسعه و بهبود آن حمایت کنید.';
+  copy.append(donationTitle, donationText);
+
+  const donateLink = document.createElement('a');
+  donateLink.className = 'creator-donation-button';
+  donateLink.href = 'https://reymit.ir/singhaf9270';
+  donateLink.target = '_blank';
+  donateLink.rel = 'noopener noreferrer';
+  donateLink.setAttribute('aria-label', 'حمایت مالی از سازنده در ریمیت');
+  donateLink.textContent = 'حمایت مالی ↗';
+
+  donation.append(heart, copy, donateLink);
+  section.append(heading, intro, channels, donation);
+  wrapper.appendChild(section);
+  return wrapper;
+}
+
+function appendCreatorIcon(parent: HTMLElement, type: 'bale' | 'telegram' | 'youtube' | 'heart'): void {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', type === 'bale' ? '0 0 64 64' : '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+
+  const shape = (tag: string, attrs: Record<string, string>) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    svg.appendChild(node);
+  };
+
+  if (type === 'bale') {
+    shape('circle', { cx: '32', cy: '32', r: '30', fill: '#22A06B' });
+    shape('path', { d: 'M20 33 L28 41 L46 23', fill: 'none', stroke: '#fff', 'stroke-width': '6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  } else if (type === 'telegram') {
+    shape('path', { fill: '#229ED9', d: 'M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z' });
+  } else if (type === 'youtube') {
+    shape('path', { fill: '#FF0000', d: 'M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8z' });
+    shape('path', { fill: '#fff', d: 'M9.6 8.4v7.2l6.2-3.6z' });
+  } else {
+    shape('path', { d: 'M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linejoin': 'round' });
+  }
+  parent.appendChild(svg);
 }
