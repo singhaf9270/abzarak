@@ -60,9 +60,11 @@ export function computeLineDiff(oldText: string, newText: string): DiffLine[] {
 
 export function fixPersianZwnj(text: string): string {
   return text
-    .replace(/\b(می|نمی)\s+([\u0600-\u06FF]{2,})/g, '$1\u200c$2')
-    .replace(/([\u0600-\u06FF]{2,})\s+(ها|های|هایی|هایم|هایت|هایش|تر|ترین)\b/g, '$1\u200c$2')
-    .replace(/\u200c{2,}/g, '\u200c');
+    // JavaScript's \\b is ASCII-oriented and does not recognize Persian
+    // letters as word characters, so use explicit Persian-letter boundaries.
+    .replace(/(^|[^\\u0600-\\u06FF])(ن?می)\\s+([\\u0600-\\u06FF]{2,})/g, '$1$2\\u200c$3')
+    .replace(/([\\u0600-\\u06FF]{2,})\\s+(ها|های|هایی|هایم|هایت|هایش|تر|ترین)(?![\\u0600-\\u06FF])/g, '$1\\u200c$2')
+    .replace(/\\u200c{2,}/g, '\\u200c');
 }
 
 export const TEXT_TOOLS: Record<string, ToolImplementation> = {
