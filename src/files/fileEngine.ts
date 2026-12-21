@@ -14,8 +14,28 @@ const DEFAULT_LIMITS: Record<AllowedFileKind, number> = {
 export interface DetectedFileType { mime: string; extension: string; verifiedByMagicBytes: boolean; }
 
 export async function readFileHeaderBytes(file: File, length = 16): Promise<Uint8Array> {
-  const buffer = await file.slice(0, length).arrayBuffer();
-  return new Uint8Array(buffer);
+  const blob = file.slice(0, length);
+
+  // Older File/Blob implementations (including some test DOM environments)
+  // do not expose Blob.arrayBuffer(); use FileReader as a compatible fallback.
+  if (typeof blob.arrayBuffer === 'function') {
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+
+  if (typeof FileReader !== 'undefined') {
+    const buffer = await new Promise<ArrayBuffer>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (reader.result instanceof ArrayBuffer) resolve(reader.result);
+        else reject(new AbzarakError('FILE_INVALID', 'خواندن محتوای فایل ناموفق بود.'));
+      };
+      reader.onerror = () => reject(new AbzarakError('FILE_INVALID', 'خواندن محتوای فایل ناموفق بود.'));
+      reader.readAsArrayBuffer(blob);
+    });
+    return new Uint8Array(buffer);
+  }
+
+  throw new AbzarakError('FILE_INVALID', 'مرورگر امکان خواندن محتوای فایل را ندارد.');
 }
 
 export function detectMagicSignature(bytes: Uint8Array): DetectedFileType | null {
