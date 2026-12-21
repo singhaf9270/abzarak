@@ -13,8 +13,7 @@ export function renderToolPage(
 ): () => void {
   const urlMgr = new ObjectURLManager();
   let activeAbort: AbortController | null = null;
-  let unmountWidget: (() => void) | void;
-
+  let unmountWidget: (() => void) | void = undefined;
   const page = document.createElement('div');
   page.className = 'tool-page';
   container.replaceChildren(page);
@@ -233,11 +232,12 @@ export function renderToolPage(
       }
     };
     window.addEventListener('keydown', onKey);
-    const prevUnmount = unmountWidget;
-    unmountWidget = () => {
-      window.removeEventListener('keydown', onKey);
-      if (typeof prevUnmount === 'function') prevUnmount();
-    };
+    const prevUnmount = unmountWidget as (() => void) | undefined;
+unmountWidget = () => {
+  window.removeEventListener('keydown', onKey);
+  prevUnmount?.();
+};
+
 
     workspace.append(inputCard, resultCard);
   }
