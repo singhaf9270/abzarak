@@ -194,7 +194,7 @@ function renderCreatorSupport(): HTMLElement {
 
   const intro = document.createElement('p');
   intro.className = 'creator-support-intro';
-  intro.textContent = 'آموزش‌ها، تازه‌ها و نکته‌های کاربردی را در کانال‌های ما دنبال کنید.';
+  intro.textContent = 'آموزش‌ها، تازه‌ها و نکته‌های کاربردی ابسیدین را در کانال‌های ما دنبال کنید.';
 
   const channels = document.createElement('div');
   channels.className = 'creator-channel-grid';
@@ -250,7 +250,7 @@ function renderCreatorSupport(): HTMLElement {
 
   const donationText = document.createElement('p');
   donationText.className = 'creator-donation-text';
-  donationText.textContent = 'اگر ابزارک برایتان مفید بوده، می‌توانید از ادامهٔ توسعه و بهبود آن حمایت کنید.';
+  donationText.textContent = 'اگر این ابزارک برایتان مفید بوده، می‌توانید از ادامهٔ توسعهٔ آن حمایت کنید.';
   copy.append(donationTitle, donationText);
 
   const donateLink = document.createElement('a');
